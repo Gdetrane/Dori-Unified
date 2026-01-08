@@ -1,0 +1,189 @@
+<header id="app-toolbar">
+  <div id="toolbar-left">
+    <div class="toolbar-brand" style="display: flex; align-items: center;">
+      <img src="/favicon.svg" alt="Dori Unified Logo" style="height: 28px; margin-right: 12px;">
+      <span>Dori Unified</span>
+    </div>
+    <div class="menu-wrapper" id="file-menu-wrapper">
+      <button class="menu-tab" id="file-menu-button" type="button" aria-expanded="false">File</button>
+      <div id="file-menu-dropdown" class="menu-dropdown hidden" role="menu">
+        <button id="open-scene-json" type="button">Open Scene</button>
+        <button id="save-scene-json" type="button">Save Scene</button>
+        <button id="import-cad" type="button">Import CAD (.obj, .stl, .fbx, .gltf/.glb, .ply, .abc, .usd)</button>
+      </div>
+    </div>
+
+    <div class="menu-wrapper" id="view-menu-wrapper">
+      <button class="menu-tab" id="view-menu-button" type="button" aria-expanded="false">View</button>
+      <div id="view-menu-dropdown" class="menu-dropdown hidden" role="menu">
+        <div class="menu-section">
+          <label for="camera-projection-select">Projection</label>
+          <select id="camera-projection-select" class="menu-select">
+            <option value="perspective">Perspective</option>
+            <option value="orthographic">Orthographic</option>
+          </select>
+          <p class="hint-text" style="margin: 4px 0 0 0;">Switch camera projection mode.</p>
+        </div>
+        <div class="menu-section">
+          <label for="camera-clip-slider">View Clip Amount</label>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <input type="range" id="camera-clip-slider" min="100" max="10000" step="100" value="500" style="flex: 1;" />
+            <span id="camera-clip-value"
+              style="font-size: 11px; color: var(--text-muted); min-width: 32px; text-align: right;">500</span>
+          </div>
+          <p class="hint-text" style="margin: 4px 0 0 0;">Adjust far clipping plane (max zoom).</p>
+        </div>
+      </div>
+    </div>
+    <div class="menu-wrapper" id="settings-menu-wrapper">
+      <button class="menu-tab" id="settings-menu-button" type="button" aria-expanded="false">Settings</button>
+      <div id="settings-menu-dropdown" class="menu-dropdown hidden" role="menu">
+        <div class="menu-section">
+          <label for="pivot-point">Pivot Point</label>
+          <select id="pivot-point" class="menu-select">
+            <option value="object">Object Origin</option>
+            <option value="world">World Origin (0,0,0)</option>
+          </select>
+          <p class="hint-text" style="margin: 4px 0 0 0;">Toggle rotation and scaling pivot point.</p>
+        </div>
+        <div class="menu-section">
+          <button id="move-to-origin" type="button" class="menu-action-button">
+            Move to Origin
+          </button>
+          <p class="hint-text" style="margin: 4px 0 0 0;">Center selected object at (0,0,0).</p>
+        </div>
+        <div class="menu-section">
+          <button id="center-origin-com" type="button" class="menu-action-button">
+            Set Origin to Center of Mass
+          </button>
+          <p class="hint-text" style="margin: 4px 0 0 0;">Recenter object origin to its center of mass.</p>
+        </div>
+        <div class="menu-section">
+          <button id="close-surface" type="button" class="menu-action-button">
+            Close Surface (Weld + Fill)
+          </button>
+          <p class="hint-text" style="margin: 4px 0 0 0;">Weld nearby vertices and cap open boundary loops to close
+            holes.</p>
+        </div>
+        <div class="menu-section">
+          <button id="voxelize-surface" type="button" class="menu-action-button">
+            Voxelize Mesh
+          </button>
+          <div class="compact-field">
+            <label for="voxelize-size">Voxel Size</label>
+            <input id="voxelize-size" type="number" min="0.001" step="0.1" value="5" />
+            <p class="hint-text" style="margin: 4px 0 0 0;">Voxel size for remeshing (smaller = more detail).</p>
+          </div>
+        </div>
+        <div class="menu-section">
+          <button id="theme-toggle" type="button" class="menu-action-button" aria-pressed="false">Light Mode</button>
+          <p class="hint-text" style="margin: 4px 0 0 0;">Toggle between light and dark themes.</p>
+        </div>
+        <div class="menu-section">
+          <button id="navigator-settings-open" type="button" class="menu-action-button">
+            Navigator Settings
+          </button>
+          <p class="hint-text" style="margin: 4px 0 0 0;">Customize navigator grid, axes, and background.</p>
+        </div>
+      </div>
+    </div>
+    <div class="menu-wrapper" id="tutorial-menu-wrapper">
+      <button class="menu-tab" id="tutorial-menu-button" type="button" aria-expanded="false">Tutorial</button>
+      <div id="tutorial-menu-dropdown" class="menu-dropdown hidden" role="menu">
+        <button id="tutorial-walkthrough-btn" type="button" class="menu-action-button"
+          style="text-align: left; width: 100%;">
+          UI Walkthrough
+        </button>
+        <button id="tutorial-shortcuts-btn" type="button" class="menu-action-button"
+          style="text-align: left; width: 100%;">
+          Shortcuts
+        </button>
+      </div>
+    </div>
+    <div class="menu-wrapper" id="bug-report-menu-wrapper">
+      <button class="menu-tab" id="bug-report-menu-button" type="button" aria-expanded="false">Bug Report</button>
+      <div id="bug-report-menu-dropdown" class="menu-dropdown hidden" role="menu">
+        <button class="menu-action-button" onclick="window.open('https://github.com/tien2292/Dori_Unified', '_blank')"
+          style="text-align: left; width: 100%;">
+          Github
+        </button>
+        <div style="
+            padding: 6px 12px;
+            font-size: 12px;
+            color: var(--text-muted);
+            user-select: text;
+            font-weight: 600;
+          ">
+          Email: admin@doriunified.com
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="toolbar-right" class="toolbar-actions">
+    <div id="gpu-usage-toolbar">
+      <button id="webgpu-reminder" aria-label="WebGPU support reminder"
+        data-tooltip="WebGPU must be enabled. Compatible browsers: Chrome, Edge, and Firefox.">
+        <!-- <i class="fa-solid fa-info" aria-hidden="true"></i> -->
+        <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+        <!-- <i class="fa-solid fa-triangle-exclamation"></i> -->
+        <!-- <i class="fa-solid fa-exclamation"></i> -->
+      </button>
+      <div style="display: flex; align-items: center; gap: 8px; margin-right: 8px;">
+        <label for="gpu-selection">GPU</label>
+        <select id="gpu-selection" class="toolbar-enhanced-select">
+        </select>
+      </div>
+      <label for="gpu-usage">GPU Limit</label>
+      <div style="display: flex; align-items: center; gap: 6px;">
+        <input type="range" id="gpu-usage" min="5" max="100" step="5" value="100" style="width: 80px;" />
+        <span id="gpu-usage-value" style="font-size: 11px; color: var(--text-muted); min-width: 35px;">100%</span>
+      </div>
+      <div id="gpu-load-container">
+        <div id="gpu-load-bar-track">
+          <div id="gpu-load-bar"></div>
+        </div>
+        <div id="gpu-load-tooltip">
+          <div class="gpu-load-header"
+            style="color: var(--text-muted); font-size: 11px; font-weight: 600; padding-bottom: 4px; border-bottom: 1px solid var(--border-color); margin-bottom: 6px;">
+            PERFORMANCE STATS
+          </div>
+          <div class="gpu-load-row">
+            <span class="gpu-load-label">Elapsed Sim Time</span>
+            <span class="gpu-load-value" id="gpu-stats-sim-time">0.00s</span>
+          </div>
+          <div class="gpu-load-row">
+            <span class="gpu-load-label">GPU Time per Frame</span>
+            <span class="gpu-load-value" id="gpu-stats-total">0ms</span>
+          </div>
+          <div class="gpu-load-divider"></div>
+          <div class="gpu-load-row">
+            <span class="swatch-circle" style="--swatch: #3ba7ff;"></span>
+            <span class="gpu-load-label">Fluid</span>
+            <span class="gpu-load-value" id="gpu-stats-fluid">0ms</span>
+          </div>
+          <div class="gpu-load-row">
+            <span class="swatch-circle" style="--swatch: #f7c325;"></span>
+            <span class="gpu-load-label">DEM</span>
+            <span class="gpu-load-value" id="gpu-stats-dem">0ms</span>
+          </div>
+          <div class="gpu-load-row">
+            <span class="swatch-circle" style="--swatch: #e5484d;"></span>
+            <span class="gpu-load-label">Rigid</span>
+            <span class="gpu-load-value" id="gpu-stats-rigid">0ms</span>
+          </div>
+          <div class="gpu-load-row">
+            <span class="swatch-circle" style="--swatch: #7e5cff;"></span>
+            <span class="gpu-load-label">Cloth</span>
+            <span class="gpu-load-value" id="gpu-stats-cloth">0ms</span>
+          </div>
+          <div class="gpu-load-row">
+            <span class="swatch-circle" style="--swatch: #a0a0b0;"></span>
+            <span class="gpu-load-label">Coupling</span>
+            <span class="gpu-load-value" id="gpu-stats-coupling">0ms</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="user-button-container" style="height: 32px; width: 32px; margin-left: 8px;"></div>
+  </div>
+</header>

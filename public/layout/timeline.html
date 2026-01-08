@@ -1,0 +1,56 @@
+      <div id="timeline-dock">
+        <div id="timeline-panel">
+          <div id="timeline-header">
+            <div class="timeline-header-left">
+              <span>Timeline</span>
+              <button
+                id="timeline-reset-cache"
+                class="timeline-reset-cache"
+                title="Reset simulation and clear cache"
+                aria-label="Reset simulation and clear cache"
+              >
+                Clear Cache
+              </button>
+            </div>
+            <div class="timeline-frame-controls">
+              <span id="timeline-frame-label">Frame</span>
+              <input
+                type="number"
+                id="timeline-current-frame"
+                class="timeline-number-input"
+                min="0"
+                step="1"
+                value="0"
+              />
+              <label for="export-start-frame">Start</label>
+              <input
+                type="number"
+                id="export-start-frame"
+                class="timeline-number-input"
+                min="0"
+                step="1"
+                value="0"
+              />
+              <label for="export-end-frame">End</label>
+              <input
+                type="number"
+                id="export-end-frame"
+                class="timeline-number-input"
+                min="0"
+                step="1"
+                value="1000"
+              />
+            </div>
+          </div>
+          <div id="timeline-controls-row">
+            <button id="timeline-play" aria-label="Play/Pause">Play</button>
+            <button id="timeline-step-back" aria-label="Step Back">⟲</button>
+            <button id="timeline-step-forward" aria-label="Step Forward">⟳</button>
+            <div class="timeline-slider-wrapper">
+              <div id="timeline-keyframe-marks" aria-hidden="true"></div>
+              <input type="range" id="timeline-slider" min="0" max="600" value="0" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>

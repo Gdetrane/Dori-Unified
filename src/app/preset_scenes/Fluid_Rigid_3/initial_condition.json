@@ -1,0 +1,279 @@
+{
+    "Domain": {
+        "geometryFile": "domain.obj",
+        "operating_system": "win32",
+        "domainStart": [
+            0,
+            0,
+            0
+        ],
+        "domainStart_1": [
+            0,
+            0,
+            0
+        ],
+        "domainStart_2": [
+            0,
+            0,
+            0
+        ],
+        "domainEnd": [
+            7.8913598632812505,
+            9.99572048661299,
+            4
+        ],
+        "translation_vector": [
+            3.9456799316406252,
+            4.997860243306495,
+            2
+        ],
+        "rigid_rest_cm": [
+            3.9456799316406252,
+            4.997860243306495,
+            2
+        ],
+        "rigid_rest_rotation_degrees": [
+            0,
+            0,
+            0
+        ],
+        "rigid_rest_scale": [
+            7.8913598632812505,
+            9.99572048661299,
+            4
+        ],
+        "timestep_per_frame": 1,
+        "resolution": 80,
+        "gravitation": [
+            0,
+            0,
+            -9.8
+        ],
+        "timeStepSize": 0.004,
+        "stiffness": 50000,
+        "exponent": 2,
+        "BCs": "0",
+        "viscosity": 0.1,
+        "surface_tension": 0.072,
+        "fluid_density_reference": 1000,
+        "fluid_density": 1000,
+        "liquid_drag_coefficient": 0.1,
+        "particles_delete_at_boundary": false,
+        "boundary_collision_factor": 0,
+        "rotation_factor": 10,
+        "rigid_rigid_overlap_threshold": 10,
+        "velocity_stddev_multiplier": 100,
+        "max_velocity_change_factor": 10000,
+        "start_frame": 1,
+        "end_frame": 250,
+        "fps": 24,
+        "export_fluid_velocity": true,
+        "export_rigid_pressure_force": false,
+        "export_rigid_viscous_force": false,
+        "exportVtk": true,
+        "keyframed_motion_path": "keyframed_motion",
+        "max_ww_particles_num": 500000,
+        "wc_coverage": 0.3,
+        "tau_wc_width": 10,
+        "tau_k_min": 0.0001,
+        "tau_k_max": 1,
+        "wc_intensity": 1,
+        "ww_generation_radius_factor": 10,
+        "particle_lifetime_wc_frame_based": 50,
+        "viscosity_model": 0,
+        "reference_shear_rate": 10,
+        "flow_behavior_index": 1,
+        "R_gas": 287,
+        "gas_density_reference": 1.225,
+        "gas_density": 1,
+        "ambient_pressure": 101325,
+        "gas_viscosity": 0.01,
+        "pressure_scale": 0.001,
+        "drag_coefficient": 1,
+        "diffusion_coefficient": 0.01,
+        "vorticity_epsilon": 0.5,
+        "smagorinsky_coefficient": 0.16,
+        "delta_T": 1,
+        "dissipation_factor": 0.99,
+        "particle_deactivation_threshold": 0,
+        "particles_delete_at_boundary_gas": false,
+        "grain_density": 1000,
+        "radius_std": 10,
+        "dem_stiffness": 50,
+        "dem_damping_coefficient": 0.01,
+        "dem_friction_coefficient": 0.1,
+        "bond_modulus": 1000,
+        "bond_damping_coefficient": 0.01,
+        "bond_tensile_strength": 0,
+        "bond_shear_strength": 0,
+        "dem_boundary_friction_coefficient": 0.1,
+        "dem_boundary_bouncing_coefficient": 0.1,
+        "rigid_bouncing_coefficient": 0.1,
+        "rigid_friction_coefficient": 0.1,
+        "rigid_damping_coefficient": 0.1
+    },
+    "FluidBlocks": [
+        {
+            "objectId": 2,
+            "blenderName": "DF.Box_02",
+            "geometryFile": "Box_02.obj",
+            "voxelized_points_path": "Box_02_voxelized_points.txt",
+            "rigid_rest_cm": [
+                3.9456799316406252,
+                6.029958631978371,
+                0.7061724853515625
+            ],
+            "rigid_rest_rotation_degrees": [
+                0,
+                0,
+                0
+            ],
+            "rigid_rest_scale": [
+                8.281110708010194,
+                10.20234411346078,
+                1.8481453242790886
+            ],
+            "velocity": [
+                0,
+                0,
+                0
+            ],
+            "density": 1000,
+            "isDynamic": true,
+            "material": "LIQUID"
+        }
+    ],
+    "RigidBodies": [
+        {
+            "objectId": 3,
+            "blenderName": "DF.Box_03",
+            "geometryFile": "Box_03.obj",
+            "voxelized_points_path": "Box_03_voxelized_points.txt",
+            "velocity": [
+                0,
+                9,
+                -3
+            ],
+            "density": 500,
+            "isDynamic": true,
+            "dimensions": [
+                1,
+                1,
+                1
+            ],
+            "rigid_rest_cm": [
+                4.1954216080740006,
+                2.6487018466498995,
+                2.503643377384893
+            ],
+            "rigid_rest_rotation_degrees": [
+                0,
+                0,
+                0
+            ],
+            "rigid_rest_scale": [
+                1,
+                1,
+                1
+            ],
+            "pin_com": false,
+            "no_rotation_in_X": false,
+            "no_rotation_in_Y": false,
+            "no_rotation_in_Z": false,
+            "radius": 0.5
+        },
+        {
+            "objectId": 4,
+            "blenderName": "DF.Cylinder_04",
+            "geometryFile": "Cylinder_04.obj",
+            "voxelized_points_path": "Cylinder_04_voxelized_points.txt",
+            "velocity": [
+                0,
+                9,
+                -3
+            ],
+            "density": 500,
+            "isDynamic": true,
+            "dimensions": [
+                1,
+                1,
+                1
+            ],
+            "rigid_rest_cm": [
+                1.9996305081182046,
+                2.6223310610997217,
+                2.6470569173171583
+            ],
+            "rigid_rest_rotation_degrees": [
+                0,
+                0,
+                0
+            ],
+            "rigid_rest_scale": [
+                1,
+                1,
+                1
+            ],
+            "pin_com": false,
+            "no_rotation_in_X": false,
+            "no_rotation_in_Y": false,
+            "no_rotation_in_Z": false,
+            "radius": 0.5
+        },
+        {
+            "objectId": 5,
+            "blenderName": "DF.Sphere_05",
+            "geometryFile": "Sphere_05.obj",
+            "voxelized_points_path": "Sphere_05_voxelized_points.txt",
+            "velocity": [
+                0,
+                9,
+                -3
+            ],
+            "density": 500,
+            "isDynamic": true,
+            "dimensions": [
+                1,
+                1,
+                1
+            ],
+            "rigid_rest_cm": [
+                6.188363342039108,
+                2.592519414769171,
+                2.4426925541683264
+            ],
+            "rigid_rest_rotation_degrees": [
+                0,
+                0,
+                0
+            ],
+            "rigid_rest_scale": [
+                1,
+                1,
+                1
+            ],
+            "pin_com": false,
+            "no_rotation_in_X": false,
+            "no_rotation_in_Y": false,
+            "no_rotation_in_Z": false,
+            "radius": 0.5
+        }
+    ],
+    "KeyframedObstacles": [],
+    "InletObjects": [],
+    "OutletObjects": [],
+    "GrainObjects": [],
+    "MeshSettings": {
+        "fluidSurface": {
+            "enabled": false,
+            "backend": "auto",
+            "targetCells": 50,
+            "adaptiveCells": true,
+            "maxGridPoints": 100000,
+            "influenceRadiusMultiplier": 2.7,
+            "minCellSizeMultiplier": 0.9,
+            "isoLevel": 0.6
+        },
+        "granularMeshEnabled": false
+    }
+}

@@ -1,0 +1,975 @@
+<div id="workspace">
+  <input id="cad-file-input" type="file" multiple accept=".obj,.stl,.fbx,.ply,.gltf,.glb,.abc,.usd"
+    style="display: none;" />
+  <aside id="objects-panel">
+    <div class="panel-card collapsed" id="scene-presets-panel">
+      <div class="collapsible-header">
+        <div>
+          <h3>Scene Presets</h3>
+          <p class="hint-text">Load common fluid, rigid, and DEM starting points.</p>
+        </div>
+      </div>
+      <div class="collapsible-content">
+        <label for="scene-preset">Preset</label>
+        <select id="scene-preset">
+          <!-- Options populated dynamically -->
+        </select>
+        <p id="scene-preset-description" class="hint-text">Select a preset to preview its layout.</p>
+        <button id="apply-scene-preset" type="button">Load preset</button>
+
+        <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 12px 0;" />
+
+        <label for="cad-preset-select">CAD Models</label>
+        <select id="cad-preset-select">
+          <option value="" disabled selected>Select a model...</option>
+        </select>
+        <p class="hint-text">Import STL from cad/ folder.</p>
+        <button id="import-cad-preset" type="button" disabled>Import CAD</button>
+      </div>
+    </div>
+    <div class="panel-card collapsed" id="objects-panel-card">
+      <div class="collapsible-header">
+        <div>
+          <h3>[1] Objects</h3>
+        </div>
+      </div>
+      <div class="collapsible-content">
+        <div class="shape-actions-row">
+          <div class="compact-field">
+            <label for="shape-type">Primitive</label>
+            <select id="shape-type">
+              <option value="box">Box</option>
+              <option value="sphere">Sphere</option>
+              <option value="cylinder">Cylinder</option>
+              <option value="icosphere">Icosphere</option>
+              <option value="cone">Cone</option>
+              <option value="star">Star</option>
+              <option value="stairs">Stairs</option>
+              <option value="capsule">Capsule</option>
+              <option value="torus">Torus</option>
+              <option value="tube">Tube</option>
+              <option value="plane">Plane</option>
+            </select>
+          </div>
+          <button id="add-shape" class="small-button" type="button">Add Shape</button>
+        </div>
+        <ul id="shape-list">
+          <li class="empty-hint">No shapes yet — add one to get started.</li>
+        </ul>
+        <div id="inlet-settings-panel" class="inline-panel hidden">
+          <h4>Inlet Settings</h4>
+          <p class="hint-text" id="inlet-settings-hint">
+            Select a fluid or granular object to configure inlet flow.
+          </p>
+          <div class="compact-field">
+            <label for="inlet-mode">Mode</label>
+            <select id="inlet-mode">
+              <option value="off">Not an inlet</option>
+              <option value="fluid">Inlet (Fluid)</option>
+              <option value="dem">Inlet (Granular)</option>
+            </select>
+          </div>
+          <div class="compact-field">
+            <label>Velocity (m/s)</label>
+            <div class="vector-input compact" id="inlet-velocity-inputs">
+              <label class="vector-axis">
+                <span>X</span>
+                <input type="number" step="0.1" aria-label="Inlet velocity X" />
+              </label>
+              <label class="vector-axis">
+                <span>Y</span>
+                <input type="number" step="0.1" aria-label="Inlet velocity Y" />
+              </label>
+              <label class="vector-axis">
+                <span>Z</span>
+                <input type="number" step="0.1" aria-label="Inlet velocity Z" />
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="panel-card collapsed" id="main-simulation-panel">
+      <div class="collapsible-header">
+        <div>
+          <h3>[2] Main Simulation</h3>
+          <p class="hint-text">
+            Set the global resolution and timestep. Phase tabs unlock once the navigator contains a matching object.
+          </p>
+        </div>
+      </div>
+      <div class="collapsible-content">
+        <div class="compact-field">
+          <label for="scene-resolution">Scene Resolution</label>
+          <input type="number" id="scene-resolution" min="1" step="1" value="50" />
+          <p class="hint-text">Number of voxels along the longest domain edge (others scale proportionally).</p>
+        </div>
+        <div class="compact-field">
+          <label for="simulation-timestep">Time Step (ms)</label>
+          <input type="number" id="simulation-timestep" min="0.000001" max="10000" step="0.1" value="3" />
+        </div>
+        <div class="compact-field">
+          <label>Gravity (m/s²)</label>
+          <div class="vector-input compact" id="simulation-gravity-inputs">
+            <label class="vector-axis">
+              <span>X</span>
+              <input type="number" step="0.1" aria-label="Gravity X" value="0" />
+            </label>
+            <label class="vector-axis">
+              <span>Y</span>
+              <input type="number" step="0.1" aria-label="Gravity Y" value="0" />
+            </label>
+            <label class="vector-axis">
+              <span>Z</span>
+              <input type="number" step="0.1" aria-label="Gravity Z" value="-9.8" />
+            </label>
+          </div>
+        </div>
+        <div class="compact-field">
+          <label for="adaptive-timestep">Adaptive timestep (CFL)</label>
+          <input type="checkbox" id="adaptive-timestep" unchecked />
+        </div>
+        <div class="phase-stack">
+          <div class="panel-card collapsible phase-panel sub-panel collapsed" id="simulation-settings-panel"
+            data-default-collapsed="true">
+            <div class="collapsible-header">
+              <div>
+                <h3>[2A] Fluid Settings</h3>
+                <p class="hint-text">Control fluid solver parameters.</p>
+              </div>
+            </div>
+            <div class="collapsible-content" id="simulation-settings-body">
+              <div class="subpanel-divider" aria-hidden="true"></div>
+              <div class="compact-field">
+                <label for="fluid-density">Rest Density (kg/m³)</label>
+                <input type="number" id="fluid-density" min="0" step="1" value="1000" />
+              </div>
+              <div class="compact-field">
+                <label for="fluid-viscosity">Dynamic Viscosity (Pa·s)</label>
+                <input type="number" id="fluid-viscosity" min="0" step="0.01" value="0.1" />
+                <p class="hint-text">Use SI units (e.g., water ≈ 0.001 Pa·s).</p>
+              </div>
+              <div class="compact-field">
+                <label for="fluid-stiffness">Pressure Stiffness</label>
+                <input type="number" id="fluid-stiffness" min="0" step="1" value="50000" />
+                <p class="hint-text">Higher values increase compressibility resistance.</p>
+              </div>
+              <div class="compact-field">
+                <label for="fluid-surface-tension">Surface Tension (N/m)</label>
+                <input type="number" id="fluid-surface-tension" min="0" step="0.01" value="0.072" />
+                <p class="hint-text">Controls cohesion along free surfaces.</p>
+              </div>
+              <div class="compact-field">
+                <label for="fluid-eos">EOS Exponent</label>
+                <input type="number" id="fluid-eos" min="1" step="0.1" value="2" />
+                <p class="hint-text">Increases the sharpness of the equation of state response.</p>
+              </div>
+              <div class="compact-field">
+                <label for="fluid-kernel">Kernel</label>
+                <select id="fluid-kernel">
+                  <option value="spiky">Poly6</option>
+                  <option value="poly6">Spiky</option>
+                  <option value="cubic">Cubic</option>
+                  <option value="wendland">Wendland Quintic</option>
+                </select>
+                <p class="hint-text">Choose the smoothing kernel for density and pressure forces.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-card collapsible phase-panel sub-panel collapsed" id="dem-settings-panel"
+            data-default-collapsed="true">
+            <div class="collapsible-header">
+              <div>
+                <h3>[2B] DEM Settings</h3>
+                <p class="hint-text">Adjust discrete element collision parameters.</p>
+              </div>
+            </div>
+            <div class="collapsible-content" id="dem-settings-body">
+              <div class="subpanel-divider" aria-hidden="true"></div>
+              <div class="compact-field">
+                <label for="dem-stiffness">Normal Stiffness</label>
+                <input type="number" id="dem-stiffness" min="0" step="10" value="1" />
+                <p class="hint-text">Higher values stiffen DEM ↔ DEM particle contacts.</p>
+              </div>
+              <div class="compact-field">
+                <label for="dem-damping">Damping</label>
+                <input type="number" id="dem-damping" min="0" step="0.1" value="1" />
+                <p class="hint-text">Controls restitution for DEM ↔ DEM impacts.</p>
+              </div>
+              <div class="compact-field">
+                <label for="dem-friction">Friction</label>
+                <input type="number" id="dem-friction" min="0" step="0.01" value="0.5" />
+                <p class="hint-text">Applies to DEM ↔ DEM sliding contacts.</p>
+              </div>
+              <div class="compact-field">
+                <label for="dem-density">Particle Density</label>
+                <input type="number" id="dem-density" min="0" step="1" value="2000" />
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-card collapsible phase-panel sub-panel collapsed" id="rigid-settings-panel"
+            data-default-collapsed="true">
+            <div class="collapsible-header">
+              <div>
+                <h3>[2C] Rigid Settings</h3>
+                <p class="hint-text">Tuning options for rigid body integration.</p>
+              </div>
+            </div>
+            <div class="collapsible-content" id="rigid-settings-body">
+              <div class="subpanel-divider" aria-hidden="true"></div>
+              <div class="compact-field">
+                <label for="rigid-linear-damping">Linear Damping</label>
+                <input type="number" id="rigid-linear-damping" min="0" step="0.01" value="1" />
+              </div>
+              <div class="compact-field">
+                <label for="rigid-angular-damping">Angular Damping</label>
+                <input type="number" id="rigid-angular-damping" min="0" step="0.01" value="1" />
+              </div>
+              <div class="compact-field">
+                <label for="rigid-friction">Friction</label>
+                <input type="number" id="rigid-friction" min="0" max="1" step="0.01" value="0.25" />
+                <p class="hint-text">Controls how rigid bodies slide against each other and boundaries.</p>
+              </div>
+              <div class="compact-field">
+                <label for="rigid-restitution">Restitution (Bounciness)</label>
+                <input type="number" id="rigid-restitution" min="0" max="1" step="0.01" value="0.5" />
+                <p class="hint-text">Controls how much energy is preserved in collisions (0 = no bounce, 1 = full
+                  bounce).</p>
+              </div>
+              <div class="compact-field">
+                <label for="rigid-density">Body Density</label>
+                <input type="number" id="rigid-density" min="0" step="1" value="1000" />
+                <p class="hint-text">Sets rigid mass from density × particle volume.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-card collapsible phase-panel sub-panel collapsed" id="coupling-settings-panel"
+            data-default-collapsed="true">
+            <div class="collapsible-header">
+              <div>
+                <h3>[2D] Coupling Settings</h3>
+                <p class="hint-text">Tune how fluids and grains push and drag on rigid bodies.</p>
+                <p class="hint-text" id="coupling-active-phases">Add at least two phases to enable coupling.</p>
+              </div>
+            </div>
+            <div class="collapsible-content" id="coupling-settings-body">
+              <div class="subpanel-divider" aria-hidden="true"></div>
+              <div class="coupling-section-group" id="coupling-fluid-dem-group">
+                <div class="coupling-section" id="coupling-fluid-dem-section">
+                  <h4 class="coupling-section-title">Fluid ↔ DEM</h4>
+                  <div class="compact-field">
+                    <label for="coupling-pressure">Pressure Coupling</label>
+                    <input type="number" id="coupling-pressure" min="0" step="0.01" value="0.55" />
+                    <p class="hint-text">Higher values strengthen normal pressure transfer between phases.</p>
+                  </div>
+                  <div class="compact-field">
+                    <label for="coupling-viscosity">Viscous Coupling</label>
+                    <input type="number" id="coupling-viscosity" min="0" step="0.01" value="0.2" />
+                    <p class="hint-text">Increase to amplify shear drag between fluids/DEM and rigid objects.</p>
+                  </div>
+                </div>
+                <div class="subpanel-divider" aria-hidden="true"></div>
+              </div>
+              <div class="coupling-section-group" id="coupling-fluid-rigid-group">
+                <div class="coupling-section" id="coupling-fluid-rigid-section">
+                  <h4 class="coupling-section-title">Fluid ↔ Rigid</h4>
+                  <div class="compact-field">
+                    <label for="coupling-pressure-fluid-rigid">Pressure Coupling</label>
+                    <input type="number" id="coupling-pressure-fluid-rigid" min="0" max="1000" step="0.01"
+                      value="0.55" />
+                    <p class="hint-text">Higher values strengthen normal pressure transfer between phases.</p>
+                  </div>
+                  <div class="compact-field">
+                    <label for="coupling-viscosity-fluid-rigid">Viscous Coupling</label>
+                    <input type="number" id="coupling-viscosity-fluid-rigid" min="0" max="1000" step="0.01"
+                      value="0.2" />
+                    <p class="hint-text">Increase to amplify shear drag between fluids and rigid objects.</p>
+                  </div>
+                </div>
+                <div class="subpanel-divider" aria-hidden="true"></div>
+              </div>
+              <div class="coupling-section-group" id="coupling-dem-rigid-group">
+                <div class="coupling-section" id="coupling-dem-rigid-section">
+                  <h4 class="coupling-section-title">DEM ↔ Rigid</h4>
+                  <div class="compact-field">
+                    <label for="coupling-dem-rigid-stiffness">Stiffness</label>
+                    <input type="number" id="coupling-dem-rigid-stiffness" min="0" step="10" value="1" />
+                    <p class="hint-text">Controls contact stiffness between DEM particles and rigid bodies.</p>
+                  </div>
+                  <div class="compact-field">
+                    <label for="coupling-dem-rigid-damping">Damping</label>
+                    <input type="number" id="coupling-dem-rigid-damping" min="0" step="0.1" value="1" />
+                    <p class="hint-text">Controls impact damping for DEM ↔ rigid collisions.</p>
+                  </div>
+                  <div class="compact-field">
+                    <label for="coupling-dem-rigid-friction">Friction</label>
+                    <input type="number" id="coupling-dem-rigid-friction" min="0" step="0.01" value="0.5" />
+                    <p class="hint-text">Controls sliding friction between DEM particles and rigid bodies.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-card collapsible phase-panel sub-panel collapsed" id="cloth-settings-panel"
+            data-default-collapsed="true">
+            <div class="collapsible-header">
+              <div>
+                <h3>[2E] Cloth Settings</h3>
+                <p class="hint-text">Adjust XPBD cloth parameters.</p>
+              </div>
+            </div>
+            <div class="collapsible-content" id="cloth-settings-body">
+              <div class="subpanel-divider" aria-hidden="true"></div>
+              <div class="compact-field">
+                <label for="cloth-pinned-vertices">Pinned Vertices</label>
+                <input type="text" id="cloth-pinned-vertices" placeholder="1, 5, 12" />
+                <div class="hint-text">
+                  Comma-separated vertex indices to pin in world space. In Edit Mode, click or Shift-click vertex
+                  handles to
+                  select them, then use Pin Selection to record pinned corners.
+                </div>
+              </div>
+              <div class="cloth-grid">
+                <div class="compact-field">
+                  <label for="cloth-mass">Vertex Mass</label>
+                  <input type="number" id="cloth-mass" min="0.000001" step="0.1" value="1" />
+                  <div class="hint-text">Higher mass moves slower and feels heavier; lower mass moves faster and is
+                    easier to shake.</div>
+                </div>
+                <div class="compact-field">
+                  <label for="cloth-stretch-compliance">Stretchiness</label>
+                  <input type="number" id="cloth-stretch-compliance" min="0" step="0.1" value="0" />
+                  <div class="hint-text">Higher values stretch more (softer and less stable). Lower values stay tight
+                    (stiffer but can jitter).</div>
+                </div>
+              </div>
+              <div class="cloth-grid">
+                <div class="compact-field">
+                  <label for="cloth-bending-compliance">Bend Softness</label>
+                  <input type="number" id="cloth-bending-compliance" min="0" step="1" value="1" />
+                  <div class="hint-text">Higher values allow easier bending and can improve stability. Lower values are
+                    stiffer but can crumple.</div>
+                </div>
+                <div class="compact-field">
+                  <label for="cloth-stretch-relaxation">Stretch Recovery</label>
+                  <input type="number" id="cloth-stretch-relaxation" min="0" step="0.1" value="1" />
+                  <div class="hint-text">Higher values recover stretch faster; lower values recover slowly but can be
+                    more stable.</div>
+                </div>
+              </div>
+              <div class="cloth-grid">
+                <div class="compact-field">
+                  <label for="cloth-volume-compliance">Inflation Softness</label>
+                  <input type="number" id="cloth-volume-compliance" min="0" step="0.1" value="0" />
+                  <div class="hint-text">Higher values make volume softer (less rigid). Lower values preserve volume
+                    better but can be unstable.</div>
+                </div>
+                <div class="compact-field">
+                  <label for="cloth-pressure">Inflation Amount</label>
+                  <input type="number" id="cloth-pressure" step="0.1" value="0" />
+                  <div class="hint-text">Positive inflates, negative deflates. Larger values add force and may cause
+                    spinning or instability.</div>
+                </div>
+              </div>
+              <div class="cloth-grid">
+                <div class="compact-field">
+                  <label for="cloth-internal-gas-density">Internal Gas Density</label>
+                  <input type="number" id="cloth-internal-gas-density" min="0" step="0.01" value="1" />
+                  <div class="hint-text">Lower than ambient rises; higher sinks. Used to compute buoyancy from volume.
+                  </div>
+                </div>
+                <div class="compact-field">
+                  <label for="cloth-ambient-gas-density">Ambient Gas Density</label>
+                  <input type="number" id="cloth-ambient-gas-density" min="0" step="0.01" value="1.225" />
+                  <div class="hint-text">External gas density (air ≈ 1.225 kg/m³) for buoyancy.</div>
+                </div>
+              </div>
+              <div class="compact-field">
+                <label for="cloth-angular-damping">Rotation Damping</label>
+                <input type="number" id="cloth-angular-damping" min="0" max="1" step="0.05" value="0" />
+                <div class="hint-text">Reduces rigid-body spin without clamping linear velocity.</div>
+              </div>
+              <div class="compact-field">
+                <label for="cloth-bending-relaxation">Bend Recovery</label>
+                <input type="number" id="cloth-bending-relaxation" min="0" step="0.1" value="1" />
+                <div class="hint-text">Higher values straighten faster; lower values recover slowly and can be more
+                  stable.</div>
+              </div>
+              <!-- <div class="compact-field">
+                <label for="cloth-fluid-compliance">Fluid Contact Softness</label>
+                <input type="number" id="cloth-fluid-compliance" min="0" step="0.1" value="0.001" />
+                <div class="hint-text">Higher values soften fluid contacts; lower values make contacts firmer and less forgiving.</div>
+              </div> -->
+              <div class="cloth-actions-row">
+                <button id="cloth-pin-selection" type="button">Pin Selection</button>
+                <button id="cloth-reset" type="button">Reset Cloth</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-card collapsed" id="computation-panel">
+      <div class="collapsible-header">
+        <div>
+          <h3>[3] Compute & Export</h3>
+          <p class="hint-text">Run the simulation and manage export controls.</p>
+        </div>
+      </div>
+      <div class="collapsible-content">
+        <!-- Export Settings Moved from Toolbar -->
+        <div class="compact-field">
+          <label for="output-path">Output Path</label>
+          <div class="output-path-row" style="display: flex; gap: 8px;">
+            <input type="text" id="output-path" placeholder="Select a folder" readonly style="flex: 1;" />
+            <button id="choose-output-path" type="button" class="small-button">Browse</button>
+          </div>
+          <p class="hint-text" id="output-path-hint">No folder selected.</p>
+        </div>
+
+        <div class="compact-field">
+          <label for="export-fps">Export FPS</label>
+          <input type="number" id="export-fps" min="1" step="1" value="24" />
+          <p class="hint-text">Frames are sampled every 1/FPS seconds.</p>
+        </div>
+
+        <div class="subpanel-divider" aria-hidden="true"></div>
+        <p class="hint-text" style="margin-top: 8px; margin-bottom: 4px;">VTK Export Channels</p>
+        <div class="compact-field">
+          <label for="export-velocity">Velocity Vectors</label>
+          <input type="checkbox" id="export-velocity" checked />
+        </div>
+        <div class="compact-field">
+          <label for="export-pressure-force">Pressure Force</label>
+          <input type="checkbox" id="export-pressure-force" checked />
+        </div>
+        <div class="compact-field">
+          <label for="export-viscous-force">Viscous Force</label>
+          <input type="checkbox" id="export-viscous-force" checked />
+        </div>
+
+        <div class="subpanel-divider" aria-hidden="true"></div>
+        <p class="hint-text" style="margin-top: 8px; margin-bottom: 4px;">Mesh Export</p>
+        <div class="compact-field">
+          <label for="export-mesh">Export Surface Meshes</label>
+          <input type="checkbox" id="export-mesh" />
+        </div>
+
+        <div class="subpanel-divider" aria-hidden="true"></div>
+
+        <div class="export-actions">
+          <button id="compute-export">Compute</button>
+          <div class="compute-controls">
+            <button id="pause-export" type="button">Pause</button>
+            <button id="cancel-export" type="button">Cancel</button>
+          </div>
+        </div>
+        <div id="compute-status" class="compute-status">
+          <div class="status-row">
+            <span id="compute-status-text">Ready to compute</span>
+            <span id="compute-status-percent">0%</span>
+          </div>
+          <div class="compute-progress-track" aria-hidden="true">
+            <div id="compute-progress-bar" class="compute-progress-bar"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-card collapsed" id="mesh-panel">
+      <div class="collapsible-header">
+        <div>
+          <h3>[4] Mesh</h3>
+          <p class="hint-text">Refine the realtime fluid surface mesh extraction.</p>
+        </div>
+      </div>
+      <div class="collapsible-content">
+        <div class="phase-stack">
+          <div class="panel-card collapsible phase-panel sub-panel" id="fluid-mesh-panel"
+            data-default-collapsed="false">
+            <div class="collapsible-header">
+              <div>
+                <h3>[4A] Fluid Mesh</h3>
+                <p class="hint-text">Refine the realtime fluid surface mesh extraction.</p>
+              </div>
+            </div>
+            <div class="collapsible-content">
+              <div class="subpanel-divider" aria-hidden="true"></div>
+              <div class="compact-field">
+                <label for="fluid-surface-enabled">Activate</label>
+                <input type="checkbox" id="fluid-surface-enabled" unchecked />
+                <p class="hint-text">Show or hide the surface mesh for the fluid particles.</p>
+              </div>
+              <div class="compact-field">
+                <label for="fluid-surface-backend">Mesh Backend</label>
+                <select id="fluid-surface-backend">
+                  <option value="auto" selected>Auto (GPU if available)</option>
+                  <option value="gpu">GPU</option>
+                  <option value="cpu">CPU</option>
+                </select>
+                <p class="hint-text">Choose how the mesh is computed. GPU is faster when available.</p>
+              </div>
+              <div class="compact-field">
+                <label for="fluid-surface-target-cells">Target Grid Cells</label>
+                <input type="number" id="fluid-surface-target-cells" min="8" step="1" value="50" />
+                <p class="hint-text">Sets the base mesh detail. Higher values give a finer mesh.</p>
+              </div>
+              <div class="compact-field">
+                <label for="fluid-surface-adaptive-cells">Adaptive Resolution</label>
+                <input type="checkbox" id="fluid-surface-adaptive-cells" checked />
+                <p class="hint-text">Automatically adds detail when there are fewer particles.</p>
+              </div>
+              <div class="compact-field">
+                <label for="fluid-surface-max-grid">Max Grid Points</label>
+                <input type="number" id="fluid-surface-max-grid" min="1000" step="1000" value="100000" />
+                <p class="hint-text">Caps grid size to keep performance stable.</p>
+              </div>
+              <div class="compact-field">
+                <label for="fluid-surface-influence">Influence Radius (× particle radius)</label>
+                <input type="number" id="fluid-surface-influence" min="0.5" step="0.1" value="2.7" />
+                <p class="hint-text">How far each particle affects the surface. Larger values look smoother.</p>
+              </div>
+              <div class="compact-field">
+                <label for="fluid-surface-cell-size">Min Cell Size (× particle radius)</label>
+                <input type="number" id="fluid-surface-cell-size" min="0.1" step="0.05" value="0.9" />
+                <p class="hint-text">Minimum grid spacing. Smaller values add detail but cost more.</p>
+              </div>
+              <div class="compact-field">
+                <label for="fluid-surface-iso">Iso Level</label>
+                <input type="number" id="fluid-surface-iso" min="0.1" step="0.05" value="0.6" />
+                <p class="hint-text">Surface threshold. Lower values make a fuller mesh.</p>
+              </div>
+            </div>
+          </div>
+          <div class="panel-card collapsible phase-panel sub-panel" id="granular-mesh-panel"
+            data-default-collapsed="false">
+            <div class="collapsible-header">
+              <div>
+                <h3>[4B] Granular Mesh</h3>
+                <p class="hint-text">Adjust how granular particles are meshed in realtime.</p>
+              </div>
+            </div>
+            <div class="collapsible-content">
+              <div class="subpanel-divider" aria-hidden="true"></div>
+              <div class="compact-field">
+                <label for="granular-mesh-enabled">Granular Mesh</label>
+                <input type="checkbox" id="granular-mesh-enabled" unchecked />
+                <p class="hint-text">Toggle icosphere meshes for granular particles.</p>
+              </div>
+              <p class="hint-text" style="margin: 0;">Granular particles use the scene particle radius.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div id="objects-resizer" aria-hidden="true"></div>
+  <div id="viewport-column">
+    <div id="viewport-area">
+      <div id="selection-label">
+        <span id="navigator-selection-text"></span><span id="navigator-selection-size"></span>
+      </div>
+      <div id="phase-toolbar">
+        <button id="phase-color-toggle" aria-label="Open phase color settings">
+          <span class="phase-color-icon"></span>
+        </button>
+        <button id="datagen-toggle" aria-label="Open data generation panel" title="Data Generation">
+          <i class="fa-solid fa-database" aria-hidden="true"></i>
+        </button>
+        <label class="live-toggle" for="live-particles">
+          <input type="checkbox" id="live-particles" />
+          <span>Live</span>
+          <span id="live-toggle-hint" class="live-hint">Off</span>
+        </label>
+      </div>
+      <div id="phase-color-popover" class="hidden">
+        <div class="popover-header">
+          <div>
+            <p class="hint-text" style="margin: 0 0 2px;">Phase colors</p>
+            <h4 style="margin: 0;">Velocity gradients</h4>
+          </div>
+          <button id="phase-color-close" aria-label="Close phase colors">✕</button>
+        </div>
+        <div class="phase-color-row">
+          <div class="phase-color-label">Fluid</div>
+          <div class="phase-color-controls">
+            <div class="swatch-row">
+              <div class="swatch-control">
+                <span class="swatch-label">Low velocity</span>
+                <div class="swatch-picker" id="fluid-min-picker"></div>
+              </div>
+              <div class="swatch-control">
+                <span class="swatch-label">High velocity</span>
+                <div class="swatch-picker" id="fluid-max-picker"></div>
+              </div>
+            </div>
+            <div class="phase-range">
+              <label for="fluid-velocity-min">Velocity range (m/s)</label>
+              <div class="phase-range-inputs range-slider-inputs">
+                <div class="velocity-range-bar double-range" id="fluid-velocity-bar">
+                  <div class="velocity-range-fill" id="fluid-velocity-fill"></div>
+                  <input id="fluid-velocity-min" type="range" min="0" step="0.01" value="0" />
+                  <input id="fluid-velocity-max" type="range" min="0" step="0.01" value="10" />
+                </div>
+                <button type="button" class="velocity-auto" id="fluid-velocity-auto">Auto</button>
+              </div>
+              <div class="velocity-range">
+                <div class="velocity-range-labels">
+                  <span id="fluid-velocity-min-label">Min: Auto</span>
+                  <span id="fluid-velocity-max-label">Max: Auto</span>
+                </div>
+              </div>
+              <p class="hint-text" style="margin: 0;">Use the dual slider or press Auto to fit to the current frame.</p>
+            </div>
+          </div>
+        </div>
+        <div class="phase-color-row">
+          <div class="phase-color-label">Grain</div>
+          <div class="phase-color-controls">
+            <div class="swatch-row">
+              <div class="swatch-control">
+                <span class="swatch-label">Low velocity</span>
+                <div class="swatch-picker" id="dem-min-picker"></div>
+              </div>
+              <div class="swatch-control">
+                <span class="swatch-label">High velocity</span>
+                <div class="swatch-picker" id="dem-max-picker"></div>
+              </div>
+            </div>
+            <div class="phase-range">
+              <label for="dem-velocity-min">Velocity range (m/s)</label>
+              <div class="phase-range-inputs range-slider-inputs">
+                <div class="velocity-range-bar double-range" id="dem-velocity-bar">
+                  <div class="velocity-range-fill" id="dem-velocity-fill"></div>
+                  <input id="dem-velocity-min" type="range" min="0" step="0.01" value="0" />
+                  <input id="dem-velocity-max" type="range" min="0" step="0.01" value="10" />
+                </div>
+                <button type="button" class="velocity-auto" id="dem-velocity-auto">Auto</button>
+              </div>
+              <div class="velocity-range">
+                <div class="velocity-range-labels">
+                  <span id="dem-velocity-min-label">Min: Auto</span>
+                  <span id="dem-velocity-max-label">Max: Auto</span>
+                </div>
+              </div>
+              <p class="hint-text" style="margin: 0;">Use the dual slider or press Auto to fit to the current frame.</p>
+            </div>
+          </div>
+        </div>
+        <div class="phase-color-row">
+          <div class="phase-color-label">Rigid</div>
+          <div class="phase-color-controls">
+            <label for="rigid-color-scheme">Tint</label>
+            <select id="rigid-color-scheme">
+              <option value="red">Red</option>
+              <option value="orange">Orange</option>
+              <option value="yellow">Yellow</option>
+              <option value="green">Green</option>
+              <option value="cyan">Cyan</option>
+              <option value="blue">Blue</option>
+              <option value="purple">Purple</option>
+              <option value="magenta">Magenta</option>
+              <option value="black">Black</option>
+              <option value="white">White</option>
+              <option value="gray">Gray</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div id="navigator-shading-toggle" role="group" aria-label="Viewport shading">
+        <button data-shading-mode="solid" aria-label="Solid shading" title="Solid shading (fast)">
+          <i class="fa-solid fa-cube" aria-hidden="true"></i>
+          <span class="nav-icon-label">Solid</span>
+        </button>
+        <button class="active" data-shading-mode="material" aria-label="Material shading"
+          title="Material shading (lit)">
+          <i class="fa-solid fa-sun" aria-hidden="true"></i>
+          <span class="nav-icon-label">Material</span>
+        </button>
+        <button id="navigator-fit-button" aria-label="Recenter navigator view" title="Recenter to fit scene">
+          <i class="fa-solid fa-bullseye" aria-hidden="true"></i>
+          <span class="nav-icon-label">Re-center</span>
+        </button>
+        <button id="shading-visibility-toggle" class="shading-visibility-button" aria-expanded="false"
+          aria-controls="shading-visibility-panel" aria-label="Adjust viewport transparency"
+          title="Adjust viewport transparency" type="button">
+          <i class="fa-solid fa-droplet" aria-hidden="true"></i>
+          <span class="nav-icon-label">Opacity</span>
+        </button>
+        <div id="shading-visibility-panel" role="dialog" aria-label="Viewport transparency controls">
+          <div class="opacity-section">
+            <label for="object-opacity">
+              Object opacity
+              <span class="opacity-value" id="object-opacity-value">92</span>
+            </label>
+            <input id="object-opacity" type="range" min="0" max="1" step="0.01" value="0.92" />
+            <div class="opacity-phase-group" aria-label="Object opacity phases">
+              <span class="opacity-phase-heading">Apply object opacity to</span>
+              <div class="opacity-phase-list" id="object-opacity-phase-list">
+                <button class="opacity-phase-button" type="button" data-phase="fluid">
+                  <span class="opacity-phase-name">Fluid</span>
+                  <span class="opacity-phase-percent" data-phase-value>92%</span>
+                </button>
+                <button class="opacity-phase-button" type="button" data-phase="dem">
+                  <span class="opacity-phase-name">Granular</span>
+                  <span class="opacity-phase-percent" data-phase-value>92%</span>
+                </button>
+                <button class="opacity-phase-button" type="button" data-phase="rigid">
+                  <span class="opacity-phase-name">Rigid</span>
+                  <span class="opacity-phase-percent" data-phase-value>92%</span>
+                </button>
+                <button class="opacity-phase-button" type="button" data-phase="cloth">
+                  <span class="opacity-phase-name">Cloth</span>
+                  <span class="opacity-phase-percent" data-phase-value>92%</span>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="opacity-section">
+            <label for="particle-opacity">
+              Particle opacity
+              <span class="opacity-value" id="particle-opacity-value">90</span>
+            </label>
+            <input id="particle-opacity" type="range" min="0" max="1" step="0.01" value="0.90" />
+            <div class="opacity-phase-group" aria-label="Particle opacity phases">
+              <span class="opacity-phase-heading">Apply particle opacity to</span>
+              <div class="opacity-phase-list" id="particle-opacity-phase-list">
+                <button class="opacity-phase-button" type="button" data-phase="fluid">
+                  <span class="opacity-phase-name">Fluid</span>
+                  <span class="opacity-phase-percent" data-phase-value>90%</span>
+                </button>
+                <button class="opacity-phase-button" type="button" data-phase="dem">
+                  <span class="opacity-phase-name">Granular</span>
+                  <span class="opacity-phase-percent" data-phase-value>90%</span>
+                </button>
+                <button class="opacity-phase-button" type="button" data-phase="rigid">
+                  <span class="opacity-phase-name">Rigid</span>
+                  <span class="opacity-phase-percent" data-phase-value>90%</span>
+                </button>
+                <!-- <button class="opacity-phase-button" type="button" data-phase="cloth">
+                  <span class="opacity-phase-name">Cloth</span>
+                  <span class="opacity-phase-percent" data-phase-value>90%</span>
+                </button> -->
+              </div>
+            </div>
+          </div>
+          <div class="opacity-section">
+            <label for="mesh-opacity">
+              Mesh opacity
+              <span class="opacity-value" id="mesh-opacity-value">35</span>
+            </label>
+            <input id="mesh-opacity" type="range" min="0" max="1" step="0.01" value="0.35" />
+            <div class="opacity-phase-group" aria-label="Mesh opacity phases">
+              <span class="opacity-phase-heading">Apply mesh opacity to</span>
+              <div class="opacity-phase-list" id="mesh-opacity-phase-list">
+                <button class="opacity-phase-button" type="button" data-phase="fluid">
+                  <span class="opacity-phase-name">Fluid</span>
+                  <span class="opacity-phase-percent" data-phase-value>35%</span>
+                </button>
+                <button class="opacity-phase-button" type="button" data-phase="dem">
+                  <span class="opacity-phase-name">Granular</span>
+                  <span class="opacity-phase-percent" data-phase-value>35%</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="transform-status">
+        <div id="status-position" class="transform-row">
+          <span class="transform-label">Location</span>
+          <div class="transform-inputs">
+            <div class="transform-input-group">
+              <span class="axis-label x">X</span>
+              <input type="number" id="object-pos-x" step="0.1" value="0.00">
+            </div>
+            <div class="transform-input-group">
+              <span class="axis-label y">Y</span>
+              <input type="number" id="object-pos-y" step="0.1" value="0.00">
+            </div>
+            <div class="transform-input-group">
+              <span class="axis-label z">Z</span>
+              <input type="number" id="object-pos-z" step="0.1" value="0.00">
+            </div>
+          </div>
+        </div>
+        <div id="status-rotation" class="transform-row">
+          <span class="transform-label">Rotation (°)</span>
+          <div class="transform-inputs">
+            <div class="transform-input-group">
+              <span class="axis-label x">X</span>
+              <input type="number" id="object-rot-x" step="1" value="0.0">
+            </div>
+            <div class="transform-input-group">
+              <span class="axis-label y">Y</span>
+              <input type="number" id="object-rot-y" step="1" value="0.0">
+            </div>
+            <div class="transform-input-group">
+              <span class="axis-label z">Z</span>
+              <input type="number" id="object-rot-z" step="1" value="0.0">
+            </div>
+          </div>
+        </div>
+        <div id="status-dimensions" class="transform-row">
+          <span class="transform-label">Dimensions</span>
+          <div class="transform-inputs">
+            <div class="transform-input-group">
+              <span class="axis-label x">X</span>
+              <input type="number" id="object-dim-x" step="0.01" value="0.00">
+            </div>
+            <div class="transform-input-group">
+              <span class="axis-label y">Y</span>
+              <input type="number" id="object-dim-y" step="0.01" value="0.00">
+            </div>
+            <div class="transform-input-group">
+              <span class="axis-label z">Z</span>
+              <input type="number" id="object-dim-z" step="0.01" value="0.00">
+            </div>
+          </div>
+        </div>
+        <div id="status-scale" class="transform-row">
+          <span class="transform-label">Scale</span>
+          <div class="transform-inputs">
+            <div class="transform-input-group">
+              <span class="axis-label x">X</span>
+              <input type="number" id="object-scale-x" step="0.01" value="1.00">
+            </div>
+            <div class="transform-input-group">
+              <span class="axis-label y">Y</span>
+              <input type="number" id="object-scale-y" step="0.01" value="1.00">
+            </div>
+            <div class="transform-input-group">
+              <span class="axis-label z">Z</span>
+              <input type="number" id="object-scale-z" step="0.01" value="1.00">
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="edit-mode-actions" aria-hidden="true">
+        <button id="subdivide-faces" type="button">Subdivide Faces</button>
+      </div>
+      <div id="navigator-gizmo" aria-hidden="true">
+        <span class="gizmo-label gizmo-x">X</span>
+        <span class="gizmo-label gizmo-y">Y</span>
+        <span class="gizmo-label gizmo-z">Z</span>
+      </div>
+      <canvas id="editorCanvas"></canvas>
+      <div id="selection-box" aria-hidden="true"></div>
+      <span id="domain-label" class="domain-label" aria-hidden="true">Domain</span>
+      <div id="navigator-velocity-warning" class="navigator-warning hidden" role="status">
+        <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+        <div class="navigator-warning-copy">
+          <span class="navigator-warning-title">Simulation tip</span>
+          <span id="navigator-velocity-warning-text"></span>
+        </div>
+        <button id="navigator-velocity-warning-close" type="button" aria-label="Dismiss simulation tip">
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div id="navigator-units">
+        <label class="navigator-units-label" for="navigator-units-select">Units</label>
+        <select id="navigator-units-select" class="navigator-units-select" aria-label="Select units">
+          <option value="m">m</option>
+          <option value="dm">dm</option>
+          <option value="cm">cm</option>
+          <option value="mm">mm</option>
+          <option value="um">um</option>
+        </select>
+        <button id="navigator-particles-button" type="button" aria-expanded="true" title="Hide particle counts"
+          aria-label="Hide particle counts">
+          <i class="fa-solid fa-chevron-up" aria-hidden="true"></i>
+        </button>
+        <div id="navigator-particles-panel" aria-hidden="false">
+          <div class="navigator-particle-row">
+            <span class="navigator-particle-label">Total</span>
+            <span id="navigator-particle-total" class="navigator-particle-value">0</span>
+          </div>
+          <div class="navigator-particle-row hidden" id="navigator-particle-fluid-row">
+            <span class="navigator-particle-label">Fluid</span>
+            <span id="navigator-particle-fluid" class="navigator-particle-value">0</span>
+          </div>
+          <div class="navigator-particle-row hidden" id="navigator-particle-solid-row">
+            <span class="navigator-particle-label">Solid</span>
+            <span id="navigator-particle-solid" class="navigator-particle-value">0</span>
+          </div>
+          <div class="navigator-particle-row hidden" id="navigator-particle-dem-row">
+            <span class="navigator-particle-label">DEM</span>
+            <span id="navigator-particle-dem" class="navigator-particle-value">0</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="datagen-resizer" aria-hidden="true" class="hidden"></div>
+  <aside id="datagen-panel" class="hidden">
+    <div class="panel-card" style="height: 100%; display: flex; flex-direction: column;">
+      <div class="panel-header"
+        style="padding: 10px 12px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: start;">
+        <div>
+          <h3
+            style="margin: 0; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-primary);">
+            Data Generation</h3>
+          <p class="hint-text" style="margin: 4px 0 0 0; display: block;">Generate datasets by varying scene parameters.
+          </p>
+        </div>
+        <button id="datagen-close" type="button" aria-label="Close panel" style="margin: -4px -4px 0 0;">
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="collapsible-content"
+        style="flex: 1; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; padding: 10px 12px;">
+
+        <div class="compact-field">
+          <label for="datagen-runs">Runs (Epochs)</label>
+          <input type="number" id="datagen-runs" min="1" step="1" value="5" />
+        </div>
+        <div class="compact-field">
+          <label for="datagen-steps">Steps per Run</label>
+          <input type="number" id="datagen-steps" min="1" step="1" value="100" />
+        </div>
+
+        <hr style="border: 0; border-top: 1px solid var(--border-color); width: 100%; margin: 4px 0;" />
+
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <label style="font-weight: 600; font-size: 13px;">Variations</label>
+          <button id="datagen-add-variation" class="small-button" type="button"><i class="fa-solid fa-plus"></i>
+            Add</button>
+        </div>
+
+        <ul id="datagen-variation-list"
+          style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px;">
+          <!-- Variations will be added here dynamically -->
+        </ul>
+
+        <hr style="border: 0; border-top: 1px solid var(--border-color); width: 100%; margin: 4px 0;" />
+
+        <div class="export-actions">
+          <button id="datagen-start" class="small-button"
+            style="width: 100%; justify-content: center; background: linear-gradient(135deg, var(--accent), #7e5cff); color: white; border: none;">Generate
+            Dataset</button>
+          <div class="compute-controls">
+            <button id="datagen-pause" type="button" disabled>Pause</button>
+            <button id="datagen-cancel" type="button" disabled>Cancel</button>
+          </div>
+        </div>
+
+        <div id="datagen-status" class="compute-status hidden">
+          <div class="status-row">
+            <span id="datagen-status-text">Generating...</span>
+            <span id="datagen-status-count">Run 1/5</span>
+          </div>
+          <div class="compute-progress-track">
+            <div id="datagen-progress-bar" class="compute-progress-bar" style="width: 0%"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </aside>
+</div>

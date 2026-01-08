@@ -1,0 +1,199 @@
+<div id="hotkey-add-menu" role="menu"></div>
+
+<div id="fluid-container">
+  <canvas id="fluidCanvas"></canvas>
+</div>
+
+<div id="help-modal" class="help-modal hidden" role="dialog" aria-modal="true" aria-labelledby="help-modal-title">
+  <div class="help-modal__backdrop" data-help-close></div>
+  <div class="help-modal__panel" role="document">
+    <header class="help-modal__header">
+      <div>
+        <h2 id="help-modal-title">Shortcuts</h2>
+        <p class="help-modal__subtitle">Quick reference for navigation and editing.</p>
+      </div>
+      <div class="help-modal__actions">
+        <button id="help-modal-close" class="help-modal__close" type="button" aria-label="Close shortcuts">
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+      </div>
+    </header>
+    <div class="help-modal__body">
+      <section class="help-section" aria-label="Keyboard shortcuts">
+        <h3>Shortcuts</h3>
+        <div class="help-table">
+          <div class="help-row">
+            <span class="help-key">Shift + A</span>
+            <span class="help-desc">Open add menu</span>
+          </div>
+          <div class="help-row">
+            <span class="help-key">A</span>
+            <span class="help-desc">Select all objects</span>
+          </div>
+          <div class="help-row">
+            <span class="help-key">D</span>
+            <span class="help-desc">Duplicate selection</span>
+          </div>
+          <div class="help-row">
+            <span class="help-key">G</span>
+            <span class="help-desc">Grab / move with mouse</span>
+          </div>
+          <div class="help-row">
+            <span class="help-key">S</span>
+            <span class="help-desc">Scale selection</span>
+          </div>
+          <div class="help-row">
+            <span class="help-key">R</span>
+            <span class="help-desc">Rotate selection</span>
+          </div>
+          <div class="help-row">
+            <span class="help-key">X/Y/Z</span>
+            <span class="help-desc">Constrain transform axis</span>
+          </div>
+          <div class="help-row">
+            <span class="help-key">Shift + X/Y/Z</span>
+            <span class="help-desc">Scale on the other two axes</span>
+          </div>
+          <div class="help-row">
+            <span class="help-key">H</span>
+            <span class="help-desc">Hide/unhide selection</span>
+          </div>
+          <div class="help-row">
+            <span class="help-key">Tab</span>
+            <span class="help-desc">Toggle edit mode</span>
+          </div>
+          <div class="help-row">
+            <span class="help-key">I</span>
+            <span class="help-desc">Insert keyframe</span>
+          </div>
+          <div class="help-row">
+            <span class="help-key">Delete</span>
+            <span class="help-desc">Delete selection</span>
+          </div>
+          <div class="help-row">
+            <span class="help-key">Enter</span>
+            <span class="help-desc">Confirm transform</span>
+          </div>
+          <div class="help-row">
+            <span class="help-key">Esc</span>
+            <span class="help-desc">Cancel transform / close menu</span>
+          </div>
+        </div>
+      </section>
+      <section class="help-section" aria-label="Navigator controls">
+        <h3>Navigator — Windows / Mouse</h3>
+        <div class="help-table">
+          <div class="help-row">
+            <span class="help-key">Left drag</span>
+            <span class="help-desc">Orbit / rotate view</span>
+          </div>
+          <div class="help-row">
+            <span class="help-key">Right drag</span>
+            <span class="help-desc">Pan view</span>
+          </div>
+          <div class="help-row">
+            <span class="help-key">Scroll wheel</span>
+            <span class="help-desc">Zoom in/out</span>
+          </div>
+          <div class="help-row">
+            <span class="help-key">Shift + left drag</span>
+            <span class="help-desc">Box select objects</span>
+          </div>
+          <div class="help-row">
+            <span class="help-key">Left click</span>
+            <span class="help-desc">Select object</span>
+          </div>
+        </div>
+      </section>
+      <section class="help-section" aria-label="Trackpad controls">
+        <h3>Navigator — Mac Trackpad</h3>
+        <div class="help-table">
+          <div class="help-row">
+            <span class="help-key">Two-finger scroll</span>
+            <span class="help-desc">Zoom in/out</span>
+          </div>
+          <div class="help-row">
+            <span class="help-key">Left drag</span>
+            <span class="help-desc">Orbit / rotate view</span>
+          </div>
+          <div class="help-row">
+            <span class="help-key">Right click + drag</span>
+            <span class="help-desc">Pan view</span>
+          </div>
+          <div class="help-row">
+            <span class="help-key">Shift + left drag</span>
+            <span class="help-desc">Box select objects</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div id="tutorial-overlay" class="tutorial-overlay hidden" role="dialog" aria-modal="true"
+  aria-labelledby="tutorial-title">
+  <div class="tutorial-overlay__highlight" id="tutorial-highlight" aria-hidden="true"></div>
+  <div class="tutorial-overlay__panel" role="document">
+    <div class="tutorial-overlay__header">
+      <div>
+        <span id="tutorial-step" class="tutorial-overlay__step">Step 1</span>
+        <h3 id="tutorial-title">Tutorial</h3>
+      </div>
+      <button id="tutorial-exit" class="tutorial-overlay__exit" type="button" aria-label="Exit tutorial">Exit</button>
+    </div>
+    <p id="tutorial-description" class="tutorial-overlay__description"></p>
+    <div class="tutorial-overlay__actions">
+      <button id="tutorial-prev" class="tutorial-overlay__button" type="button">Back</button>
+      <button id="tutorial-next" class="tutorial-overlay__button tutorial-overlay__button--primary"
+        type="button">Next</button>
+    </div>
+  </div>
+</div>
+<div id="navigator-settings-modal" class="navigator-modal hidden" role="dialog" aria-modal="true"
+  aria-labelledby="navigator-settings-title">
+  <div class="navigator-modal__backdrop" data-navigator-close></div>
+  <div class="navigator-modal__panel" role="document">
+    <header class="navigator-modal__header">
+      <div>
+        <h2 id="navigator-settings-title">Navigator Theme</h2>
+        <p class="navigator-modal__subtitle">Adjust the grid, axes, and background colors.</p>
+      </div>
+      <button id="navigator-settings-close" class="navigator-modal__close" type="button"
+        aria-label="Close navigator settings">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+    </header>
+    <div class="navigator-modal__body">
+      <div class="navigator-modal__row">
+        <label for="navigator-background-color">Background color</label>
+        <input id="navigator-background-color" type="color" value="#080812" />
+      </div>
+      <div class="navigator-modal__row">
+        <label for="navigator-grid-color">Grid color</label>
+        <input id="navigator-grid-color" type="color" value="#3ba7ff" />
+      </div>
+      <div class="navigator-modal__row">
+        <label for="navigator-axis-color">Axis color</label>
+        <input id="navigator-axis-color" type="color" value="#ffffff" />
+      </div>
+      <div class="navigator-modal__row">
+        <label for="navigator-grid-opacity">Grid opacity</label>
+        <div class="navigator-modal__range">
+          <input id="navigator-grid-opacity" type="range" min="0" max="1" step="0.05" value="0.35" />
+          <span id="navigator-grid-opacity-value">35%</span>
+        </div>
+      </div>
+      <div class="navigator-modal__row">
+        <label for="navigator-grid-thickness">Grid thickness</label>
+        <div class="navigator-modal__range">
+          <input id="navigator-grid-thickness" type="range" min="1" max="4" step="0.5" value="1" />
+          <span id="navigator-grid-thickness-value">1px</span>
+        </div>
+      </div>
+      <div class="navigator-modal__actions">
+        <button id="navigator-theme-reset" type="button">Reset to default</button>
+      </div>
+      <p class="navigator-modal__hint">Changes apply instantly to the navigator viewport.</p>
+    </div>
+  </div>
+</div>
