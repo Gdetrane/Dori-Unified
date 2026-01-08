@@ -1,3 +1,7 @@
+<p align="left">
+  <img src="./dori-unified-logo.svg" width="400" />
+</p>
+
 # Dori Unified
 
 Dori Unified is a GPU-accelerated multiphysics simulation engine built on the WebGPU API, designed to run directly in the browser. It unifies multiple physics domains into a single, portable, zero-install framework.
