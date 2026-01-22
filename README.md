@@ -42,8 +42,8 @@ The core physics engine is pre-bundled for ease of use and distribution, while t
 ### Installation
 Clone the repository:
 ```bash
-git clone https://github.com/your-username/Doriflow_webgpu.git
-cd Doriflow_webgpu
+git clone https://github.com/tien2292/Dori-Unified.git
+cd Dori-Unified
 ```
 
 Install dependencies:
